@@ -24,6 +24,7 @@ German (`de`), and Italian (`it`) are selectable during play.
 | Blackjack | One human versus the dealer; retained bankroll | Hit/stand/double/split when allowed. Split hands show their totals and wagers; the active hand is highlighted. |
 | Scopa | Two or three individual players; four in teams | Select one own card, then a numbered capture option. Table positions and the chosen capture are highlighted. |
 | Mentiroso | 2–8 seats, Spanish pack | Select one or more own cards and a declared rank, or pass/challenge when allowed. Only a challenged batch is revealed. |
+| Hearts | Four individual seats, French pack | Select three cards to pass when prompted, then play one legal card each turn. The table shows public tricks and cumulative penalty scores. |
 
 During your Hold'em turn, **Call**, **Check**, and **Raise** sit beside the
 board and covered deck. Choose **Raise** to open the amount field and see its
@@ -72,6 +73,8 @@ funded players remain; there are no automatic rebuys or stack resets.
 Mus and Scopa retain scores and controller memory between hands. At the score
 target, **New match** starts a rematch with the same players, rules, and bot
 memory, explicitly resetting match scores to zero and rotating dealer/mano.
+Hearts keeps scores across deals. **Next hand** deals again and advances the
+pass direction. When any seat reaches the score target, the lowest total wins.
 Mentiroso offers **Next deal** after the winner is confirmed, rotating the
 dealer, clearing claims and reveals, and redealing the configured pack. It
 does not invent a points or elimination system across deals.
@@ -173,7 +176,7 @@ Chromium installed:
 python tools/check-table-app.py --chromium /path/to/chromium
 ```
 
-The runner exercises all five game controls, Scopa move comparison, language
+The runner exercises all six game controls, Scopa move comparison, language
 switching, and a narrow mobile viewport. It accepts only a loopback app URL,
 blocks external HTTP requests, and reports browser errors. `--screenshots /tmp/rcards-preview`
 optionally saves local previews. It uses newly generated local games and
@@ -183,8 +186,8 @@ does not require credentials or external services.
 
 Session history counts every completed hand/deal, including the current result
 before continuing. Wins mean positive net profit in poker/Blackjack and confirmed
-match/deal victories in Mus/Scopa/Mentiroso. Partners share match wins. Bankroll
-includes chips committed to the current hand, so posting blinds is not a loss.
+match/deal victories in Mus, Scopa, Mentiroso, and Hearts. Partners share match
+wins. Bankroll includes chips committed to the current hand, so posting blinds is not a loss.
 Only the latest twenty public results are retained; counters cover the whole
 session. New table and browser refresh reset the session.
 

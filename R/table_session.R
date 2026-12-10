@@ -3,7 +3,8 @@ table_default_controllers <- function(game) {
   maker <- if(inherits(game,"holdem_hand")) function() poker_bot(equity_samples=64) else
     if(inherits(game,"mus_game")) function() mus_bot(equity_samples=16) else
       if(inherits(game,"blackjack_game")) blackjack_bot else if(inherits(game,"scopa_game")) scopa_bot else
-        if(inherits(game,"liar_game")) liar_bot else stop("Unsupported table game")
+        if(inherits(game,"liar_game")) liar_bot else if(inherits(game,"hearts_game")) hearts_bot else
+          stop("Unsupported table game")
   lapply(seq_along(game$players),function(i) maker())
 }
 
@@ -53,7 +54,7 @@ table_bot_step <- function(state) {
 
 table_continuation <- function(game,seat=NULL) {
   available <- game_hand_complete(game) && !game_complete(game) &&
-    (inherits(game,"mus_game") || inherits(game,"scopa_game"))
+    inherits(game,c("mus_game","scopa_game","hearts_game"))
   message <- NULL
   if(inherits(game,"holdem_hand") && game_hand_complete(game)) {
     available <- sum(holdem_stacks(game)>0)>=2L

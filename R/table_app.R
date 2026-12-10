@@ -7,11 +7,12 @@
 #' @details Completed hands/rounds remain visible until you choose to continue.
 #' Poker retains stacks and rotates the dealer; Blackjack retains bankrolls
 #' and confirms the next wager, using a fresh shoe. Mentiroso can deal again;
-#' completed Mus/Scopa matches can restart with scores reset. Controllers and
+#' Hearts keeps scores until the match ends. Completed Mus/Scopa matches can
+#' restart with scores reset. Controllers and
 #' custom rules stay with the table. New table explicitly resets the setup.
 #' The Help button explains the current game in the selected language and
 #' links to the repository for bugs and game suggestions.
-#' @param game Optional configured Holdem, Mus, Blackjack, Scopa or Liar game.
+#' @param game Optional configured Holdem, Mus, Blackjack, Scopa, Liar or Hearts game.
 #' NULL starts a two-player Holdem table. The UI can start fresh default games.
 #' @param seat Human viewer seat in the supplied game, default one.
 #' @param controllers Optional controller list; the human entry is ignored.
@@ -45,11 +46,12 @@ table_new_game <- function(type,n,seed) {
   players <- lapply(names,function(name) player(name,points=100))
   switch(type,holdem=holdem_hand(players,seed=seed),mus=mus_game(players,seed=seed),
     blackjack=blackjack_game(players,seed=seed),scopa=scopa_game(players,seed=seed),
-    liar=liar_game(players,seed=seed),stop("Unsupported table game"))
+    liar=liar_game(players,seed=seed),hearts=hearts_game(players,seed=seed),
+    stop("Unsupported table game"))
 }
 
-table_player_choices <- function(type) switch(type,holdem=2:10,mus=4L,blackjack=1L,scopa=2:4,liar=2:8,integer())
-table_game_names <- function() c("Texas Hold'em"="holdem","Mus"="mus","Blackjack"="blackjack","Scopa"="scopa","Mentiroso"="liar")
+table_player_choices <- function(type) switch(type,holdem=2:10,mus=4L,blackjack=1L,scopa=2:4,liar=2:8,hearts=4L,integer())
+table_game_names <- function() c("Texas Hold'em"="holdem","Mus"="mus","Blackjack"="blackjack","Scopa"="scopa","Mentiroso"="liar","Hearts"="hearts")
 
 table_app_ui <- function(initial,language) {
   type <- game_table_view(initial$game,initial$seat)$game_type
@@ -151,6 +153,8 @@ table_app_server <- function(initial,initial_language) {
          !identical(event$zone,"hand") || !v$your_turn || current$paused || v$selection_limit==0L) return()
       index <- suppressWarnings(as.integer(event$index))
       if(length(index)!=1L || is.na(index) || !length(v$own) || index<1L || index>length(v$own[[1]]$cards)) return()
+      eligible <- v$own[[1L]]$eligible
+      if(!is.null(eligible) && !index %in% eligible) return()
       choices <- selected()
       if(index %in% choices) choices <- setdiff(choices,index) else if(v$selection_limit==1L) choices <- index else
         if(length(choices)<v$selection_limit) choices <- sort(c(choices,index))
@@ -270,6 +274,14 @@ table_app_server <- function(initial,initial_language) {
       label <- if(count==1L) ui("Claim 1 card",v$language) else
         if(count>1L) ui("Claim %s cards",v$language,count)
       table_action_tag(v,"claim",current$version,label=label,disabled=count==0L || !rank_ready)
+    })
+    output$hearts_control <- shiny::renderUI({
+      v <- view()
+      current <- state()
+      if(v$game_type!="hearts" || current$paused || !v$your_turn) return(NULL)
+      action <- v$legal$actions[[1L]]
+      label <- ui(if(action=="pass") "Pass cards" else "Play card",v$language)
+      table_action_tag(v,action,current$version,label=label,disabled=length(selected())!=v$selection_limit)
     })
     output$analysis_control <- shiny::renderUI({
       v <- view()

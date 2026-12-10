@@ -1,7 +1,7 @@
 test_that("help selects the current game and every supported language", {
   skip_if_not_installed("shiny")
   labels <- vapply(table_help_catalog, function(text) text$help, "")
-  games <- c("holdem","mus","blackjack","scopa","liar")
+  games <- c("holdem","mus","blackjack","scopa","liar","hearts")
   for(language in supported_languages()) {
     text <- table_help_text(language)
     expect_named(text,names(table_help_text("en")))

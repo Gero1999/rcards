@@ -42,6 +42,7 @@ table_winners <- function(game) {
   if(inherits(game,"holdem_hand") || inherits(game,"blackjack_game"))
     return(which(table_bankrolls(game)>game$initial_stacks))
   if(!game_complete(game)) return(integer())
+  if(inherits(game,"hearts_game")) return(game_result(game)$winner)
   if(inherits(game,"liar_game")) return(game$winner)
   teams <- if(inherits(game,"mus_game")) mus_team(seq_along(game$players)) else game$teams
   which(teams %in% game$winner)

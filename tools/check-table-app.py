@@ -306,6 +306,39 @@ def run(args):
         open_help("mus")
         close_help()
 
+        new_table("hearts", 4, 1, "Hearts")
+        expect(page.locator(".rc-opponents .rc-seat")).to_have_count(3)
+        expect(page.locator(".rc-opponents .rc-back")).to_have_count(39)
+        expect(page.locator(".rc-opponents .rc-rank, .rc-opponents .rc-suit")).to_have_count(0)
+        dialog = open_help("hearts")
+        expect(dialog.get_by_role("heading", name="How to play: Hearts")).to_be_visible()
+        close_help()
+        pass_cards = page.locator('[data-rc-action="pass"]')
+        expect(pass_cards).to_have_accessible_name("Pass cards")
+        expect(pass_cards).to_be_disabled()
+        for index in range(1, 4):
+            card = own.locator(f'[data-rc-card="{index}"][data-rc-zone="hand"]')
+            card.click()
+            expect(card).to_have_attribute("aria-pressed", "true")
+            if index < 3:
+                expect(pass_cards).to_be_disabled()
+        expect(pass_cards).to_be_enabled()
+        before = version()
+        pass_cards.click()
+        expect_action_applied(before)
+        play_card = page.locator('[data-rc-action="play"]')
+        expect(play_card).to_have_accessible_name("Play card")
+        expect(play_card).to_be_disabled()
+        expect(own.locator(".rc-card")).to_have_count(13)
+        own.locator('[data-rc-card][data-rc-zone="hand"]').first.click()
+        expect(play_card).to_be_enabled()
+        before = version()
+        play_card.click()
+        expect_action_applied(before)
+        expect(own.locator(".rc-card")).to_have_count(12)
+        public_tricks = page.locator('[data-zone="trick"] .rc-card, [data-zone="last_trick"] .rc-card')
+        expect(public_tricks.first).to_be_visible()
+
         new_table("liar", 2, 7, "Mentiroso")
         claim_row = own.locator(".rc-claim-row")
         claim = action_control(claim_row.locator('[data-rc-action="claim"]'), "Claim")
@@ -376,7 +409,7 @@ def run(args):
         browser.close()
         if any(report.values()):
             raise AssertionError("Browser reported errors or attempted non-local traffic")
-        print("Passed: five games, board and hand action placement, Raise confirmation, three analysis dialogs, Mentiroso responses, continued poker/Blackjack, logo, contextual Help, languages and mobile layout.")
+        print("Passed: six games, board and hand action placement, Raise confirmation, three analysis dialogs, Hearts passing and play, Mentiroso responses, continued poker/Blackjack, logo, contextual Help, languages and mobile layout.")
 
 
 if __name__ == "__main__":
