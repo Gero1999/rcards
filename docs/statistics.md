@@ -75,6 +75,10 @@ included in every report. Partial runs error by default. With
 separately; exclusion can introduce bias. Full hidden game states are not
 retained unless `keep_games=TRUE` is explicitly requested.
 
+Hearts records penalty points after any shoot-the-moon adjustment. The lowest
+score wins and multiple lowest scores tie. Use `until="hand"` to compare one
+deal or `until="game"` to compare final match totals.
+
 ## Choosing a cost budget
 
 Use exact draw counting for simple outs. Prefer showdown/lance sampling over

@@ -4,8 +4,8 @@
 #' only game_observation() and return decisions to game_action(), so interactive
 #' play and simulation use the same validation and rule engines.
 #'
-#' By default stop after one hand. until = "game" automatically advances Mus or Scopa
-#' hands until a partnership reaches the score target; Blackjack and Hold'em each represent
+#' By default stop after one hand. until = "game" automatically advances Mus,
+#' Scopa, or Hearts until the match ends. Blackjack and Hold'em each represent
 #' one hand/round. Stateful controllers are returned and can be reused in later calls.
 #'
 #' Invalid console answers are retried without changing game state. Invalid
@@ -88,6 +88,7 @@ play <- function(game, controllers, until = c("hand", "game"),
 }
 
 game_summary_text <- function(result, language = NULL) {
+  if(result$game_type=="hearts") return(hearts_summary_text(result, language))
   if(result$game_type=="liar") return(if(result$complete) ui("Winner: %s",language,result$player_names[result$winner]) else
     ui("Cards remaining: %s",language,paste(paste0(result$player_names,"=",result$hand_counts),collapse=" | ")))
   if(result$game_type=="scopa") return(ui("Match scores: %s",language,paste(result$scores,collapse=" : ")))

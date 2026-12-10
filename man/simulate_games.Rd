@@ -44,6 +44,8 @@ statuses and definitions. Poker/Blackjack win/tie/loss means positive/zero/
 negative net chips, not pot winners or showdown ties. Liar values are negative
 remaining card counts and outcomes use the confirmed winner. Mus/Scopa hand outcomes
 compare points gained during the deal; whole-game outcomes use the match winner.
+Hearts values are penalty points, with the lowest value winning and shared
+lowest values tying. Whole-match values include all completed deals.
 }
 \description{
 Simulate independent games with explicit controller strategies

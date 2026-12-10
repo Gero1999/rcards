@@ -44,7 +44,7 @@ console_number <- function(value) {
   number
 }
 
-console_decision <- function(line, legal, controller) {
+console_decision <- function(line, legal, controller, game_type = NULL) {
   if (!length(line) || (length(line) == 1L && is.na(line))) return(list(action = "quit"))
   if (!is.character(line) || length(line) != 1L) console_input_error("Enter one line of text")
   tokens <- strsplit(tolower(trimws(line)), "[[:space:],]+")[[1L]]
@@ -61,6 +61,7 @@ console_decision <- function(line, legal, controller) {
   if (!action %in% legal$actions) console_input_error("Choose one of the listed legal actions")
   arguments <- tokens[-1L]
   if (action=="claim") return(console_liar_decision(arguments,legal,controller))
+  if (identical(game_type, "hearts")) return(console_hearts_decision(arguments, legal, controller, action))
   if (action=="play") return(console_scopa_decision(arguments,legal,controller))
   if (action %in% c("raise", "bet")) {
     if (!length(arguments)) {
@@ -93,7 +94,7 @@ console_decision <- function(line, legal, controller) {
 choose_action.console_player <- function(controller, observation) {
   controller$write(paste(console_observation_text(observation, controller), collapse = "\n"))
   line <- console_read(controller, "Your action: ")
-  decision <- console_decision(line, observation$legal, controller)
+  decision <- console_decision(line, observation$legal, controller, observation$game_type)
   list(decision = decision, controller = controller)
 }
 

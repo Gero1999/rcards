@@ -18,6 +18,8 @@
 #' negative net chips, not pot winners or showdown ties. Liar values are negative
 #' remaining card counts and outcomes use the confirmed winner. Mus/Scopa hand outcomes
 #' compare points gained during the deal; whole-game outcomes use the match winner.
+#' Hearts values are penalty points, with the lowest value winning and shared
+#' lowest values tying. Whole-match values include all completed deals.
 #' @export
 simulate_games <- function(game_factory,controllers,n=100L,until=c("hand","game"),
                            seed=NULL,max_actions=10000L,on_incomplete=c("error","record"),keep_games=FALSE) {
@@ -32,7 +34,9 @@ simulate_games <- function(game_factory,controllers,n=100L,until=c("hand","game"
       setup <- simulation_setup(g)
       signature <- list(type=setup$type,labels=setup$labels)
       if(is.null(layout)) layout <<- signature else if(!identical(signature,layout)) stop("Game type and seat/side labels must stay consistent across runs")
-      if(length(g$history)) stop("game_factory must return a fresh unplayed game")
+      played_hearts <- setup$type == "hearts" &&
+        (g$hand_number != 1L || g$phase != "pass" || g$actor != 1L)
+      if(length(g$history) || played_hearts) stop("game_factory must return a fresh unplayed game")
       policies <- if(is.function(controllers)) controllers(g,i) else controllers
       policies <- check_stat_controllers(policies,length(g$players))
       played <- play(g,policies,until=until,max_actions=max_actions)
@@ -63,7 +67,8 @@ simulate_games <- function(game_factory,controllers,n=100L,until=c("hand","game"
   statuses <- do.call(rbind,statuses)
   list(type=layout$type,scope=until,requested=n,completed=sum(statuses$completed),
     incomplete=sum(!statuses$completed),confidence_level=0.95,
-    definition=if(layout$type=="liar") "Value is negative remaining cards; win/loss uses the confirmed empty-hand winner, not an unchallenged pending claim." else if(layout$type %in% c("holdem","blackjack"))
+    definition=if(layout$type=="hearts") "Value is penalty points charged; win/tie/loss means sole lowest/tied lowest/higher penalty points." else
+      if(layout$type=="liar") "Value is negative remaining cards; win/loss uses the confirmed empty-hand winner, not an unchallenged pending claim." else if(layout$type %in% c("holdem","blackjack"))
       "Value is net chip profit from the round's initial stacks; win/tie/loss is positive/zero/negative profit, not showdown or pot outcomes." else
       if(until=="hand") "Value is side points gained in the deal; win/tie/loss means sole highest/tied highest/lower deal gains, not match victory." else
         "Value is side points gained; win/loss uses the completed match winner.",
@@ -76,11 +81,14 @@ simulate_games <- function(game_factory,controllers,n=100L,until=c("hand","game"
 
 simulation_setup <- function(g) {
   type <- if(inherits(g,"holdem_hand")) "holdem" else if(inherits(g,"blackjack_game")) "blackjack" else
-    if(inherits(g,"mus_game")) "mus" else if(inherits(g,"scopa_game")) "scopa" else if(inherits(g,"liar_game")) "liar" else stop("Unsupported simulation game")
+    if(inherits(g,"mus_game")) "mus" else if(inherits(g,"scopa_game")) "scopa" else
+      if(inherits(g,"liar_game")) "liar" else if(inherits(g,"hearts_game")) "hearts" else stop("Unsupported simulation game")
   labels <- vapply(g$players,`[[`,"","name")
   if(type=="liar") initial <- NULL else if(type %in% c("holdem","blackjack")) {
     initial <- g$initial_stacks
     if(is.null(initial)) stop("Game needs per-seat initial stacks")
+  } else if(type=="hearts") {
+    initial <- g$scores
   } else {
     teams <- if(type=="mus") mus_team(seq_along(g$players)) else g$teams
     labels <- vapply(seq_len(max(teams)),function(side) paste(labels[teams==side],collapse=" & "),"")
@@ -99,7 +107,8 @@ simulation_outcomes <- function(g,setup,until) {
   value <- if(money) vapply(g$players,`[[`,0,"points")-setup$initial else g$scores-setup$initial
   sides <- seq_along(value)
   if(money) outcome <- ifelse(value>0,"win",ifelse(value==0,"tie","loss")) else {
-    winners <- if(until=="game") g$winner else which(value==max(value))
+    best <- if(setup$type=="hearts") min(value) else max(value)
+    winners <- if(until=="game") game_result(g)$winner else which(value==best)
     outcome <- ifelse(sides %in% winners,if(length(winners)>1L) "tie" else "win","loss")
   }
   data.frame(side=sides,label=setup$labels,value=value,outcome=outcome)
