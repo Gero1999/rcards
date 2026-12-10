@@ -256,6 +256,23 @@ For French packs, Q (or q) at a rank prompt means Queen. Type `quit` to exit
 that prompt; q still exits ordinary action/card-position prompts. Inline
 `claim Q 1` also works. This avoids confusing the Queen rank with the quit key.
 
+## Four-player Hearts
+
+```r
+played <- rcards::play(
+  rcards::hearts_game(seed = 42),
+  c(list(rcards::console_player()), rep(list(rcards::hearts_bot()), 3)),
+  until = "game"
+)
+```
+
+Enter `pass 1 4 7` to select three cards by hand position during the pass.
+Use `play 2` to play your second card when that position is legal. Enter the
+action alone to get a position prompt. The console shows the pass direction,
+current trick, most recent trick winner, and match scores. It reports each
+deal's penalty points before continuing. The lowest total wins the match.
+Use `q` to pause and resume with the returned game and controllers.
+
 ## Continuous console sessions
 
 Use `play_session(game, controllers)` to review each completed hand and choose
