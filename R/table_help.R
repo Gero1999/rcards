@@ -120,14 +120,15 @@ table_help_dialog <- function(view,language="en") {
   type <- view$game_type
   if(!is.character(type) || length(type)!=1L || is.na(type) || !type %in% names(text$games))
     stop("Choose a supported game for help")
-  names <- c(holdem="Texas Hold'em",mus="Mus",blackjack="Blackjack",scopa="Scopa",liar="Mentiroso")
+  games <- table_game_names()
+  game_label <- names(games)[match(type,games)]
   link <- function(label,url) shiny::tags$a(label,href=url,target="_blank",rel="noopener noreferrer")
   dialog <- shiny::modalDialog(
     title=shiny::tags$span(id="rcards-help-title",text$help),
     shiny::tags$div(class="rc-help",
       shiny::tags$section(shiny::tags$h3(text$about_title),lapply(text$about,shiny::tags$p)),
       shiny::tags$section(`data-rc-help-game`=type,
-        shiny::tags$h3(paste0(text$game_title,": ",names[[type]])),
+        shiny::tags$h3(paste0(text$game_title,": ",game_label)),
         shiny::tags$ol(lapply(text$games[[type]],shiny::tags$li)),
         link(text$rules_link,paste0("https://github.com/Gero1999/rcards/blob/main/docs/rules/",type,".md"))),
       shiny::tags$section(shiny::tags$h3(text$contribute_title),shiny::tags$p(text$contribute),

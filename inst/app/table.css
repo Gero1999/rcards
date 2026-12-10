@@ -61,6 +61,9 @@ body{background:var(--rc-bg);color:var(--rc-ink);font-family:system-ui,-apple-sy
 .rc-selected{transform:translateY(-7px);border-color:var(--rc-accent);box-shadow:0 0 0 2px #8de1bd55,0 6px 9px #0004}
 .rc-highlight{border-color:var(--rc-gold);box-shadow:0 0 0 3px #f0cc8144}.rc-index{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10px;color:var(--rc-muted)}
 .rc-own .rc-cards{row-gap:28px;padding-bottom:12px}.rc-empty{color:#b1c6c2;font-style:italic;padding:8px 16px}
+.rc-own [data-zone="hand"]:has(.rc-selectable) .rc-card:disabled{opacity:.55!important}
+.rc-trick-card{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:76px;font-size:12px;overflow-wrap:anywhere}
+.rc-trick-card .rc-card{flex:none}
 .rc-controls{background:#182a36;border:1px solid #334c58;border-radius:16px;padding:20px 24px;margin-top:16px}
 .rc-controls p{font-size:13px;color:var(--rc-muted);margin:0 0 12px}.rc-controls .shiny-input-container{width:320px;max-width:100%}
 .rc-actions{display:flex;gap:10px;flex-wrap:wrap}.rc-action,.btn{border:1px solid #729188;border-radius:9px;background:#29493f;color:#edf4ed;padding:10px 18px;box-shadow:none;text-transform:none;font-size:14px}

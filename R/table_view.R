@@ -14,7 +14,7 @@ game_table_view <- function(game,seat=1L,language="en") {
   check_number(seat,"seat",1,length(game$players),TRUE)
   o <- game_observation(game,seat)
   type <- o$game_type
-  if(!type %in% c("holdem","mus","blackjack","scopa","liar")) stop("Unsupported table game")
+  if(!type %in% table_game_names()) stop("Unsupported table game")
   done <- game_hand_complete(game)
   your_turn <- !done && identical(as.integer(o$actor),as.integer(seat))
   legal <- if(your_turn) game_legal_actions(game) else list(actions=character())
@@ -31,6 +31,7 @@ game_table_view <- function(game,seat=1L,language="en") {
     details=character(),hands=list()))
   center <- list();own <- list();status <- character()
   selectable <- your_turn && any(c("discard","play","claim") %in% legal$actions)
+  if(type=="hearts") selectable <- your_turn && length(legal$cards)>0L
   if(type=="blackjack") {
     for(i in seq_along(seats)) {
       for(j in seq_along(o$hand_counts[[i]])) {
@@ -56,6 +57,7 @@ game_table_view <- function(game,seat=1L,language="en") {
         if(i==seat) ui("Already in this round: %s",language,o$round_bets[i]),if(o$folded[i]) ui("folded",language))
       if(type %in% c("mus","scopa")) seats[[i]]$details <- paste0(ui("Side %s",language,o$teams[i])," | ",o$scores[o$teams[i]])
       if(type=="liar") seats[[i]]$details <- as.character(counts[i])
+      if(type=="hearts") seats[[i]]$details <- ui("Score: %s",language,o$scores[i])
     }
     if(type=="holdem") {
       center <- list(zone("board",ui("Board",language),faces(o$board)))
@@ -83,6 +85,28 @@ game_table_view <- function(game,seat=1L,language="en") {
           ui("Pickup: %s | Cards: %s",language,o$player_names[reveal$picker],reveal$pickup_count))
       }
     }
+    if(type=="hearts") {
+      own[[1L]]$eligible <- legal$cards
+      trick_zone <- function(id,label,plays) {
+        z <- zone(id,label,faces(lapply(plays,`[[`,"card")))
+        z$card_labels <- o$player_names[vapply(plays,`[[`,0,"seat")]
+        z
+      }
+      if(o$phase=="pass") {
+        direction_key <- switch(o$pass_direction,left="Pass left",right="Pass right",across="Pass across")
+        status <- c(ui("Deal %s",language,o$hand_number),ui(direction_key,language))
+      } else {
+        status <- c(ui("Deal %s",language,o$hand_number),
+          if(!done && o$pass_direction=="hold") ui("Hold (no pass)",language),
+          ui(if(o$hearts_broken) "Hearts have been broken" else "Hearts have not been broken",language))
+        if(!done) center <- list(trick_zone("trick",ui("Current trick",language),o$trick))
+        if(!is.null(o$last_trick)) {
+          last <- o$last_trick
+          center <- c(center,list(trick_zone("last_trick",
+            ui("Trick won by %s (%s points)",language,o$player_names[last$winner],last$points),last$plays)))
+        }
+      }
+    }
   }
   history <- lapply(utils::tail(o$history,4L),function(event) {
     i <- event$player
@@ -96,17 +120,20 @@ game_table_view <- function(game,seat=1L,language="en") {
   result <- if(done) table_result_text(game,language) else character()
   continuation <- table_continuation(game,seat)
   if(!is.null(continuation$message)) result <- c(result,ui(continuation$message,language))
+  selection_limit <- if(!selectable) 0L else switch(type,scopa=1L,liar=legal$max_cards,
+    hearts=if(o$phase=="pass") 3L else 1L,4L)
   list(game_type=type,phase=if(is.null(o$phase)) o$street else o$phase,
     viewer=seat,actor=o$actor,seats=seats,center=center,own=own,status=status,
     your_turn=your_turn,hand_complete=done,complete=game_complete(game),
     can_next=continuation$available,continue_label=ui(continuation$label,language),
     next_wager=if(type=="blackjack" && done && continuation$available)
       list(value=min(o$wagers[seat],o$stacks[seat]),maximum=o$stacks[seat]) else NULL,
-    selection_limit=if(!selectable) 0L else if(type=="scopa") 1L else if(type=="liar") legal$max_cards else 4L,
+    selection_limit=selection_limit,
     legal=legal,result=result,history=history,language=language)
 }
 
 table_result_text <- function(game,language) {
+  if(inherits(game,"hearts_game")) return(hearts_summary_text(game_result(game),language))
   if(inherits(game,"liar_game")) return(ui("Winner: %s",language,game$players[[game$winner]]$name))
   if(inherits(game,"blackjack_game")) return(vapply(game$results,function(r)
     ui("Hand %s: %s | Returned %s",language,paste0(game$players[[r$player]]$name," / ",r$hand),ui(r$outcome,language),r$returned),""))
@@ -134,6 +161,11 @@ table_decision <- function(view,action,selected=integer(),amount=NULL,rank=NULL,
   if(!isTRUE(view$your_turn) || length(action)!=1L || is.na(action) || !action %in% view$legal$actions)
     stop("Choose one of the listed legal actions")
   if(!is.numeric(selected) || anyNA(selected)) stop("Select valid hand positions")
+  if(view$game_type=="hearts") {
+    if(length(selected)!=view$selection_limit || anyDuplicated(selected) || !all(selected %in% view$legal$cards))
+      stop("Select the required number of legal cards")
+    return(list(action=action,cards=selected))
+  }
   if(action=="play") {
     if(length(selected)!=1L) stop("Choose a listed hand position")
     validate_positions(selected,length(view$legal$captures))

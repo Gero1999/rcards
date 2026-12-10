@@ -40,12 +40,17 @@ table_card_tag <- function(card,index,zone,version,selectable=FALSE,selected=FAL
 }
 
 table_render_zone <- function(zone,version,selected=integer(),highlight=integer(),language="en") {
+  render_card <- function(i) {
+    selectable <- isTRUE(zone$selectable) && (is.null(zone$eligible) || i %in% zone$eligible)
+    card <- table_card_tag(zone$cards[[i]],i,zone$id,version,selectable,i %in% selected,
+      i %in% highlight,language,indexed=isTRUE(zone$selectable) || zone$id=="table")
+    if(is.null(zone$card_labels)) return(card)
+    shiny::tags$div(class="rc-trick-card",card,shiny::tags$span(zone$card_labels[[i]]))
+  }
   shiny::tags$section(class=paste("rc-zone",if(isTRUE(zone$active)) "rc-active-hand"),`data-zone`=zone$id,
     if(nzchar(zone$label)) shiny::tags$h3(zone$label),
     shiny::tags$div(class="rc-cards",if(!length(zone$cards)) shiny::tags$span(class="rc-empty",ui("(none)",language)) else
-      lapply(seq_along(zone$cards),function(i) table_card_tag(zone$cards[[i]],i,zone$id,version,
-        isTRUE(zone$selectable),i %in% selected,i %in% highlight,language,
-        indexed=isTRUE(zone$selectable) || zone$id=="table"))))
+      lapply(seq_along(zone$cards),render_card)))
 }
 
 table_render_center_cards <- function(view,version,selected,capture) {
@@ -155,6 +160,11 @@ table_render_controls <- function(view,version,paused=FALSE) {
   if(paused) return(shiny::tags$p(role="status",ui("Resume play first",language)))
   if(!view$your_turn) return(shiny::tags$p(ui("Bots are playing",language)))
   legal <- view$legal
+  if(view$game_type=="hearts") {
+    instruction <- if(view$phase=="pass") "Select three cards to pass." else "Select a legal card to play."
+    return(shiny::tagList(shiny::tags$p(ui(instruction,language)),
+      shiny::tags$div(class="rc-actions",shiny::uiOutput("hearts_control"))))
+  }
   if(view$game_type=="liar" && "claim" %in% legal$actions) {
     rank <- if(length(legal$ranks)==1L) shiny::tags$span(class="rc-claim-rank",ui("Rank %s",language,legal$ranks)) else
       shiny::selectInput("rank",ui("Declared rank",language),

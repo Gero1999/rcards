@@ -7,7 +7,7 @@
 **Play, simulate, and explore card games in R.**
 
 Take a seat at a card table, build a bot, or ask how likely a hand is to win.
-`rcards` brings five games, console and browser play, and statistical tools
+`rcards` brings six games, console and browser play, and statistical tools
 into one R package.
 
 [Start playing](#start-playing) · [Games](#supported-games) ·
@@ -34,8 +34,8 @@ Choose a game, player count, and language, then click **New table**. You play
 one seat against bots; Blackjack pits you against the dealer. Select cards
 when the game calls for them and use the legal action buttons. Poker raises
 are labeled as the **total for the current betting round**. **Next hand**
-continues poker with settled stacks and a rotated dealer; Mus and Scopa also
-offer it while the match continues. Poker stops when you run out of chips or
+continues poker with settled stacks and a rotated dealer. It also continues a
+Mus, Scopa, or Hearts match. Poker stops when you run out of chips or
 fewer than two funded players remain; **New table** explicitly starts over.
 Blackjack offers **Next round** with your settled bankroll and a visible wager
 choice. Each Blackjack round uses a freshly shuffled shoe.
@@ -71,8 +71,8 @@ rcards::play_session(
 
 Console play shows your cards, public information, and legal moves. Enter an
 action name or menu number, or `q` to stop. Human, bot, and scripted controllers
-use the same game engines. See [console play](docs/console-play.md) for poker,
-Mus, Scopa, Mentiroso, and resuming a stopped game.
+use the same game engines. See [console play](docs/console-play.md) for game
+examples and how to resume a stopped game.
 
 ## Supported games
 
@@ -83,6 +83,7 @@ Mus, Scopa, Mentiroso, and resuming a stopped game.
 | [Blackjack](docs/rules/blackjack.md) | 1–7 versus the dealer | Continue rounds with your bankroll, configurable dealer rules, doubles, and splits. The default graphical table has one player. |
 | [Scopa](docs/rules/scopa.md) | 2–4 | Two or three individual players, or four in partnerships; choose captures and play matches. |
 | [Mentiroso / Liar](docs/rules/liar.md) | 2–8 | Face-down claims, bluffing, and challenges; the declared rank stays fixed until a challenge. |
+| [Hearts](docs/rules/hearts.md) | 4 | Pass cards, follow suit, and avoid penalty tricks. The lowest total score wins the match. |
 
 Play and card displays support **English, Spanish, German, and Italian**
 (`en`, `es`, `de`, `it`). Translations preserve canonical card identities and
@@ -163,7 +164,7 @@ with two optional jokers; the Spanish main pack has 40 cards with optional
 
 Use R help, such as `?rcards::play_app` or `?rcards::poker_equity`, for function
 arguments. Runnable examples are installed under `examples/`, including
-`graphical-play.R`, `holdem.R`, `mus.R`, and `statistics.R`.
+`graphical-play.R`, `hearts.R`, `holdem.R`, `mus.R`, and `statistics.R`.
 
 ## Development and validation
 

@@ -15,7 +15,7 @@ play_app(
 )
 }
 \arguments{
-\item{game}{Optional configured Holdem, Mus, Blackjack, Scopa or Liar game.
+\item{game}{Optional configured Holdem, Mus, Blackjack, Scopa, Liar or Hearts game.
 NULL starts a two-player Holdem table. The UI can start fresh default games.}
 
 \item{seat}{Human viewer seat in the supplied game, default one.}
@@ -46,7 +46,8 @@ This is local single-human play, not authenticated network multiplayer.
 Completed hands/rounds remain visible until you choose to continue.
 Poker retains stacks and rotates the dealer; Blackjack retains bankrolls
 and confirms the next wager, using a fresh shoe. Mentiroso can deal again;
-completed Mus/Scopa matches can restart with scores reset. Controllers and
+Hearts keeps scores until the match ends. Completed Mus/Scopa matches can
+restart with scores reset. Controllers and
 custom rules stay with the table. New table explicitly resets the setup.
 The Help button explains the current game in the selected language and
 links to the repository for bugs and game suggestions.
