@@ -1,12 +1,13 @@
 #' Shared interface for playable games
 #'
-#' Hold'em, Mus, Blackjack, Scopa and Mentiroso inherit from game and implement this protocol. The plain
-#' game() constructor remains a general container and cannot be played without
-#' game-specific methods. Rules stay inside the individual engines.
+#' Hold'em, Mus, Blackjack, Scopa, Mentiroso, and Hearts inherit from game and
+#' implement this protocol. The plain game() constructor is a general container
+#' that requires game-specific methods for play.
 #'
-#' game_complete() means the entire game is over: one Hold'em hand, or a Mus
-#' game at its target score. game_hand_complete() also marks an intermediate Mus
-#' hand/deal boundary. game_next_hand() advances Mus or Scopa at such a boundary,
+#' game_complete() means the entire game is over, such as a Hold'em hand or a
+#' Hearts match at its score target. game_hand_complete() also marks an
+#' intermediate deal boundary. game_next_hand() advances Mus, Scopa, or Hearts
+#' at such a boundary,
 #' or explicitly deals another completed Hold'em hand or Blackjack round with
 #' settled stacks. Individual hand/round completion remains distinct from
 #' choosing to continue at the same table.
